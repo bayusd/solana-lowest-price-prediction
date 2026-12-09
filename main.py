@@ -30,11 +30,30 @@ ENTRY = (
 )
 
 
+def validate_entry(text: str) -> str:
+    """Kit gate: fail loud instead of writing an invalid entry.
+
+    The entry must be strict UTF-8 encodable, 1-180 characters,
+    not whitespace-only, and exactly one line. Any violation raises
+    ValueError before any output file is touched.
+    """
+    encoded = text.encode("utf-8", errors="strict")
+    encoded.decode("utf-8", errors="strict")
+    if not 1 <= len(text) <= 180:
+        raise ValueError(f"entry length {len(text)} outside 1-180 characters")
+    if not text.strip():
+        raise ValueError("entry is whitespace-only")
+    if len(text.splitlines()) != 1 or "\n" in text or "\r" in text:
+        raise ValueError("entry must be exactly one line")
+    return text
+
+
 def main() -> None:
+    entry = validate_entry(ENTRY)
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(entry)
 
 
 if __name__ == "__main__":
